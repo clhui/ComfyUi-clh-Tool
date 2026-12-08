@@ -19,6 +19,25 @@ logging.basicConfig(level=logging.INFO)
 
 # 创建一个名为'my_logger'的日志器
 logger = logging.getLogger('clh_logger')
+
+
+def _clh_get_setting(request, key, default=""):
+    """兼容新版 ComfyUI: 从用户 comfy.settings.json 读取单个设置项。"""
+    try:
+        inst = PromptServer.instance
+        # 优先用 user_manager 解析当前请求的用户文件
+        if hasattr(inst, "user_manager") and inst.user_manager is not None:
+            path = inst.user_manager.get_request_user_filepath(request, "comfy.settings.json")
+        else:
+            path = os.path.join(os.path.dirname(__file__), "..", "..", "..", "user", "default", "comfy.settings.json")
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as f:
+                return json.load(f).get(key, default)
+    except Exception as e:
+        logger.warning(f"_clh_get_setting({key}) failed: {e}")
+    return default
+
+
 class Cancelled(Exception):
     pass
 def read_file_content(file_path):
@@ -46,11 +65,11 @@ async def clhGetApi(request):
          if gtype == "getpz":
 
             config = {
-             "appid": AppSettings.get_settings("clhTool.translate.appid"),
-             "key": AppSettings.get_settings("clhTool.translate.key"),
+             "appid": _clh_get_setting(request, "clhTool.translate.appid"),
+             "key": _clh_get_setting(request, "clhTool.translate.key"),
              "help": "在上方填写百度翻译API的appid和key,注意你需要申请好翻译权限，否则翻译会不成功~",
              "zhitsc": "请你根据我输入的AI绘画提示词，进行专业的润色，并用中文直接输出结果（输出结果不要附带任何无关内容），以下是我的AI绘画提示词：",
-             "zhipukey": AppSettings.get_settings("clhTool.zhipu.key"),
+             "zhipukey": _clh_get_setting(request, "clhTool.zhipu.key"),
             }
             # return web.json_response(string_to_json(read_file_content(config_path)), content_type='application/json')
             return web.json_response(config, content_type='application/json')
