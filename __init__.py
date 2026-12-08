@@ -19,6 +19,7 @@ node_list = [
     "echart",
     "show_text",
     "duplicate_checker",
+    "image_compare",
 ]
 
 NODE_CLASS_MAPPINGS = {}
