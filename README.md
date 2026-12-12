@@ -27,3 +27,21 @@ If I get time, I'll explore adding extra font option, colours etc.
 
 We'll see.
 
+
+## Custom LLM API (DeepSeek / Agnes)
+
+Node id `CustomLLMAPI`, category `LLM/API`. Calls any OpenAI Chat or Anthropic Messages compatible endpoint and returns `text` plus `reasoning`.
+
+Presets: DeepSeek, Agnes, CC Switch (local router at `127.0.0.1:15721`), WorkBuddy, Custom. `api_key` left empty falls back to `DEEPSEEK_API_KEY` / `AGNES_API_KEY` / `CCSWITCH_API_KEY` / `WORKBUDDY_TOKEN` / `LLM_API_KEY`, so keys never have to be saved into a workflow or into generated image metadata.
+
+Inputs beyond text: `image` (image_0, single or a batch), `images` (autogrow slots image_1 ... image_8), `video` (evenly sampled frames), `audio` (16-bit PCM WAV). Anthropic Messages has no audio block, so audio requires the OpenAI Chat protocol.
+
+`max_tokens` covers reasoning plus answer on models that think. Either set `thinking` to 关闭, or let the node retry once with a larger budget when the answer comes back empty or truncated.
+
+`stream` (default on) reads SSE incrementally, which makes `timeout` the wait between chunks instead of the total request time.
+
+The optional local gateway in `llm_bridge/server.py` exposes one OpenAI compatible address in front of an OpenAI/Anthropic upstream:
+
+    python custom_nodes/ComfyUi-clh-Tool/llm_bridge/server.py
+
+It reads `UPSTREAM_PROTOCOL`, `UPSTREAM_BASE`, `UPSTREAM_KEY` / `UPSTREAM_KEY_FILE`, `UPSTREAM_MODEL`, `BRIDGE_TOKEN`, `BRIDGE_LISTEN` from the environment. Point a node's `base_url` at `http://127.0.0.1:8787/v1`.

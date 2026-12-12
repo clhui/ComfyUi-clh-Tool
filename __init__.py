@@ -20,6 +20,7 @@ node_list = [
     "show_text",
     "duplicate_checker",
     "image_compare",
+    "llm_api",
 ]
 
 NODE_CLASS_MAPPINGS = {}
@@ -31,4 +32,4 @@ for module_name in node_list:
 WEB_DIRECTORY = f"web_version"
 __all__ = ['NODE_CLASS_MAPPINGS', 'NODE_DISPLAY_NAME_MAPPINGS', "WEB_DIRECTORY"]
 
-VERSION = "1.2.7"
+VERSION = "1.2.8"
